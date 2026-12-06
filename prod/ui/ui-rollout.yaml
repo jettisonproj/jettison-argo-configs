@@ -32,6 +32,10 @@ spec:
             value: jettison-ui-prod-canary-service
           - name: app-under-test
             value: jettison-ui-prod
+          - name: rollout-name
+            valueFrom:
+              fieldRef:
+                fieldPath: metadata.name
       # 2) Pause 1m after integation test
       - pause:
           duration: 1m

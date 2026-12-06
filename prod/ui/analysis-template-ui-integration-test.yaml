@@ -11,6 +11,9 @@ spec:
   args:
   - name: service-name
   - name: app-under-test
+  # Name of the Rollout running the analysis. Used in the S3 key of the
+  # uploaded test artifacts, so the deploy step can link to them
+  - name: rollout-name
   metrics:
   - name: jettison-ui-e2e-test
     provider:
@@ -26,12 +29,86 @@ spec:
                 app-under-test: "{{args.app-under-test}}"
                 jettison-app: "{{args.app-under-test}}"
             spec:
+              # Leave time for the upload-artifacts sidecar to finish
+              terminationGracePeriodSeconds: 120
+              initContainers:
+              # Native sidecar which uploads the playwright report and test
+              # results after the tests finish (on SIGTERM). The deploy step
+              # links to the S3 prefix:
+              # deploy-artifacts/<namespace>/<rollout-name>/<version>/
+              - name: upload-artifacts
+                image: amazon/aws-cli:2.43.3
+                restartPolicy: Always
+                command:
+                - /bin/sh
+                - -c
+                - |
+                  upload() {
+                    dest="s3://${S3_BUCKET}/deploy-artifacts/${POD_NAMESPACE}/${ROLLOUT_NAME}/${APP_VERSION}/${POD_NAME}/"
+                    if [ -z "$(ls -A /artifacts)" ]; then
+                      echo "No artifacts to upload"
+                      return
+                    fi
+                    echo "Uploading artifacts to ${dest}"
+                    aws s3 cp --recursive --no-progress /artifacts "${dest}" || echo "Failed to upload artifacts"
+                  }
+                  trap 'upload; exit 0' TERM
+                  echo "Waiting for tests to finish"
+                  sleep infinity &
+                  wait $!
+                env:
+                - name: S3_BUCKET
+                  value: argo.osoriano.com
+                - name: AWS_DEFAULT_REGION
+                  value: us-west-1
+                - name: AWS_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: s3-access
+                      key: accessKey
+                - name: AWS_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: s3-access
+                      key: secretKey
+                - name: ROLLOUT_NAME
+                  value: "{{args.rollout-name}}"
+                - name: POD_NAMESPACE
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.namespace
+                - name: POD_NAME
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.name
+                - name: APP_VERSION
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.labels['app.kubernetes.io/version']
+                volumeMounts:
+                - name: artifacts
+                  mountPath: /artifacts
               containers:
               - name: jettison-ui-e2e-test
                 image: ghcr.io/jettisonproj/jettison-ui-integration-test:2b1f8fb2a1eae2a08cbfc92d499870f1cce5de8c
+                # Write the test results (traces) to the shared artifacts dir
+                args:
+                - npm
+                - run
+                - test
+                - --
+                - --output=/artifacts/test-results
                 env:
                 - name: PLAYWRIGHT_BASE_URL
                   value: "http://{{args.service-name}}"
+                - name: PLAYWRIGHT_HTML_OUTPUT_DIR
+                  value: /artifacts/playwright-report
                 - name: CI
                   value: "true"
+                volumeMounts:
+                - name: artifacts
+                  mountPath: /artifacts
+              volumes:
+              - name: artifacts
+                emptyDir: {}
               restartPolicy: Never
