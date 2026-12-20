@@ -4,7 +4,7 @@ metadata:
   name: jettison-api-e2e-test
   namespace: jettisonproj
   labels:
-    app.kubernetes.io/version: 9c44c32f29b4cd130620e609f85b7e4ca9808ada
+    app.kubernetes.io/version: 5b508711f328dea1f1e34d4aeff06e98920c15dd
 spec:
   args:
   - name: service-name
@@ -20,14 +20,14 @@ spec:
             metadata:
               labels:
                 app: jettison-api-e2e-test
-                app.kubernetes.io/version: 9c44c32f29b4cd130620e609f85b7e4ca9808ada
+                app.kubernetes.io/version: 5b508711f328dea1f1e34d4aeff06e98920c15dd
                 app-under-test: "{{args.app-under-test}}"
                 jettison-app: "{{args.app-under-test}}"
             spec:
               serviceAccountName: jettison-api-e2e-sa
               containers:
               - name: jettison-api-e2e-test
-                image: ghcr.io/jettisonproj/jettison-controller-integration-test:9c44c32f29b4cd130620e609f85b7e4ca9808ada
+                image: ghcr.io/jettisonproj/jettison-controller-integration-test:5b508711f328dea1f1e34d4aeff06e98920c15dd
                 # todo need to target the specified service name
                 # env:
                 # - name: JETTISON_API_TEST_HOST
