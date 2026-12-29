@@ -7,7 +7,7 @@ spec:
   parentRefs:
   - name: default-gateway
     namespace: default
-    sectionName: jettison-osoriano-gw
+    sectionName: wildcard-osoriano-gw
   hostnames:
   - jettison.osoriano.com
   rules:
