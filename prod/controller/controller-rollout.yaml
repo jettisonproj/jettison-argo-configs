@@ -5,7 +5,7 @@ metadata:
   name: jettison-controller-manager
   labels:
     app.kubernetes.io/instance: jettison-controller-manager
-    app.kubernetes.io/version: e18e0cada84d1851ea8957c3b9b0cbe4b35549de
+    app.kubernetes.io/version: 44b17087ae7f86df717b2e2b77e9591591673ca3
 spec:
   replicas: 2
   strategy:
@@ -66,7 +66,7 @@ spec:
       labels:
         app: jettison-controller-manager
         jettison-app: jettison-controller-manager
-        app.kubernetes.io/version: e18e0cada84d1851ea8957c3b9b0cbe4b35549de
+        app.kubernetes.io/version: 44b17087ae7f86df717b2e2b77e9591591673ca3
     spec:
       containers:
       - args:
@@ -76,7 +76,7 @@ spec:
         - --workflow-mysql-address=root:root@tcp(mysql.mysql:3306)/argo
         command:
         - /manager
-        image: ghcr.io/jettisonproj/jettison-controller:e18e0cada84d1851ea8957c3b9b0cbe4b35549de
+        image: ghcr.io/jettisonproj/jettison-controller:44b17087ae7f86df717b2e2b77e9591591673ca3
         env:
         - name: POD_NAME
           valueFrom:
