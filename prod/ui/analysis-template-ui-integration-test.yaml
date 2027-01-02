@@ -6,7 +6,7 @@ metadata:
   name: jettison-ui-e2e-test
   namespace: jettisonproj
   labels:
-    app.kubernetes.io/version: 8fa1b38ed2e29cffd05aedceae23be1aad3d96c7
+    app.kubernetes.io/version: 1726c82231bde4750107fc002e1f6cf72c7c6f24
 spec:
   args:
   - name: service-name
@@ -22,13 +22,13 @@ spec:
             metadata:
               labels:
                 app: jettison-ui-e2e-test
-                app.kubernetes.io/version: 8fa1b38ed2e29cffd05aedceae23be1aad3d96c7
+                app.kubernetes.io/version: 1726c82231bde4750107fc002e1f6cf72c7c6f24
                 app-under-test: "{{args.app-under-test}}"
                 jettison-app: "{{args.app-under-test}}"
             spec:
               containers:
               - name: jettison-ui-e2e-test
-                image: ghcr.io/jettisonproj/jettison-ui-integration-test:8fa1b38ed2e29cffd05aedceae23be1aad3d96c7
+                image: ghcr.io/jettisonproj/jettison-ui-integration-test:1726c82231bde4750107fc002e1f6cf72c7c6f24
                 env:
                 - name: PLAYWRIGHT_BASE_URL
                   value: "http://{{args.service-name}}"
