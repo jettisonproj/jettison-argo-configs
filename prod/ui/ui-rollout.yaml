@@ -5,7 +5,7 @@ metadata:
   name: jettison-ui-prod
   labels:
     app.kubernetes.io/instance: jettison-ui-prod
-    app.kubernetes.io/version: 1726c82231bde4750107fc002e1f6cf72c7c6f24
+    app.kubernetes.io/version: c42bc2c330283cc7e85af216854a8b323a57c266
 spec:
   replicas: 2
   strategy:
@@ -61,10 +61,10 @@ spec:
       labels:
         app: jettison-ui-prod
         jettison-app: jettison-ui-prod
-        app.kubernetes.io/version: 1726c82231bde4750107fc002e1f6cf72c7c6f24
+        app.kubernetes.io/version: c42bc2c330283cc7e85af216854a8b323a57c266
     spec:
       containers:
-      - image: ghcr.io/jettisonproj/jettison-ui:1726c82231bde4750107fc002e1f6cf72c7c6f24
+      - image: ghcr.io/jettisonproj/jettison-ui:c42bc2c330283cc7e85af216854a8b323a57c266
         name: jettison-ui
         ports:
         - containerPort: 80
